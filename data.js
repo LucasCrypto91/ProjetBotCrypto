@@ -217,3 +217,19 @@ const DCA_WALLETS_CONFIG = {
         dailyPnL: []
     }
 };
+
+
+// 3. PLANS D'ACHAT DCA (distincts des soldes réels)
+const DCA_PURCHASE_PLANS = {
+    Lucas: null,
+    Raphael: {
+        budget: 8000, firstPurchase: 2000, date: '2026-12-22',
+        thresholds: { ETH: 1700, SOL: 80 },
+        allocation: { ETH: 60, SOL: 30, HYPE: 10 }
+    },
+    Matteo: {
+        budget: 8000, firstPurchase: 2000, date: '2026-12-22',
+        thresholds: { ETH: 1700, SOL: 80 },
+        allocation: { ETH: 60, SOL: 30, HYPE: 10 }
+    }
+};

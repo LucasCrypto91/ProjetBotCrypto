@@ -1,5 +1,6 @@
 let currentTimeframe = 'daily';
 let chartInstances = {};
+const purchaseMarketPrices = {};
 
 function formatEUR(val) {
     return new Intl.NumberFormat('fr-FR', {
@@ -27,6 +28,9 @@ function formatSignedEUR(val) {
 // PRIX TEMPS RÉEL (BTC, ETH, SOL EN USD) + FEAR & GREED INDEX
 // =========================================================================
 function updateTickerUI(symbol, price, change24h) {
+    if (Number.isFinite(price) && price > 0) {
+        purchaseMarketPrices[symbol] = { price, updatedAt: Date.now() };
+    }
     const priceEl = document.getElementById(`price-${symbol}`);
     const changeEl = document.getElementById(`change-${symbol}`);
     if (!priceEl || !changeEl) return;
@@ -767,6 +771,78 @@ function renderDCAWallets(periodLabels, recapTitles) {
     });
 }
 
+// =========================================================================
+// SECTION 3 : PLANS D'ACHAT DCA
+// =========================================================================
+function renderDCAPurchasePlans() {
+    const container = document.getElementById('dca-purchase-container');
+    if (!container) return;
+    const assets = {
+        ETH: { name: 'Ethereum', color: '#627eea' },
+        SOL: { name: 'Solana', color: '#14b8a6' },
+        HYPE: { name: 'Hyperliquid', color: '#34d399' }
+    };
+    container.innerHTML = Object.entries(DCA_PURCHASE_PLANS).map(([name, plan]) => {
+        const theme = GLOBAL_GOALS_CONFIG[name];
+        const header = `<div class="flex items-center justify-between border-b border-border pb-4 gap-2">
+            <div class="flex items-center gap-2.5"><span class="w-3 h-3 rounded-full ${theme.dotClass}"></span><h3 class="text-lg font-bold text-white">${name}</h3></div>
+            <span class="text-[10px] mono px-2 py-0.5 rounded border ${theme.badgeClass}">PLAN DCA</span>
+        </div>`;
+        if (!plan) return `<section class="bg-surface border border-border rounded-xl p-5 space-y-4">${header}<div class="bg-bg border border-border rounded-lg p-5 text-center text-sm text-slate-400">Plan à définir</div></section>`;
+        const allocation = Object.entries(plan.allocation);
+        const dateLabel = new Date(plan.date + 'T12:00:00').toLocaleDateString('fr-FR', {day:'numeric', month:'long', year:'numeric'});
+        return `<section class="bg-surface border border-border rounded-xl p-5 space-y-4">
+            ${header}
+            <div class="bg-bg border border-border rounded-lg p-3.5"><div class="text-xs text-slate-400">Budget total prévu</div><div class="text-2xl font-bold text-white mono mt-1">${formatEUR(plan.budget)}</div><div class="text-[11px] text-slate-500 mt-1">Dépôt prévu, non comptabilisé dans le capital réel</div></div>
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bg-bg border border-border rounded-lg p-3"><div class="text-[11px] text-slate-400">Premier achat</div><div class="text-lg font-bold text-white mono">${formatEUR(plan.firstPurchase)}</div></div>
+                <div class="bg-bg border border-border rounded-lg p-3"><div class="text-[11px] text-slate-400">Réserve après achat</div><div class="text-lg font-bold text-white mono">${formatEUR(plan.budget-plan.firstPurchase)}</div></div>
+            </div>
+            <div class="bg-bg border border-border rounded-lg p-3 text-xs text-slate-300">Date prévue : <strong class="text-white">${dateLabel}</strong></div>
+            <div class="bg-bg border border-border rounded-lg p-3.5 space-y-3">
+                <div class="text-xs font-semibold text-slate-300">Conditions de prix (les deux requises)</div>
+                ${Object.entries(plan.thresholds).map(([symbol, threshold]) => `<div class="flex items-center justify-between gap-2 text-xs"><div><div class="text-white font-semibold">${symbol} &lt; ${formatUSD(threshold)}</div><div id="purchase-price-${name}-${symbol}" class="text-slate-400 mono mt-1">Cours indisponible</div></div><span id="purchase-status-${name}-${symbol}" class="text-[10px] text-slate-400">En attente</span></div>`).join('')}
+                <div id="purchase-overall-${name}" class="border-t border-border pt-3 text-xs text-slate-400">Vérification des cours…</div>
+                <div class="text-[10px] text-slate-500">Aucun seuil HYPE défini. Achat manuel uniquement.</div>
+            </div>
+            <div class="bg-bg border border-border rounded-lg p-3.5 space-y-3">
+                <div class="text-xs font-semibold text-slate-300">Répartition du premier achat</div>
+                <div class="flex h-2 rounded-full overflow-hidden">${allocation.map(([symbol,pct]) => `<div style="width:${pct}%;background:${assets[symbol].color}"></div>`).join('')}</div>
+                ${allocation.map(([symbol,pct]) => `<div class="flex items-center justify-between gap-2 text-xs"><div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full" style="background:${assets[symbol].color}"></span><span class="text-slate-300">${assets[symbol].name} (${symbol})</span></div><div class="mono text-white text-right">${formatEUR(plan.firstPurchase*pct/100)} <span class="text-slate-400">${pct}%</span></div></div>`).join('')}
+            </div>
+            <div class="text-[11px] text-slate-500">Les prochains achats restent à définir. Aucun mouvement de fonds automatique.</div>
+        </section>`;
+    }).join('');
+    updateDCAPurchaseStatuses();
+}
+
+function updateDCAPurchaseStatuses() {
+    Object.entries(DCA_PURCHASE_PLANS).forEach(([name, plan]) => {
+        if (!plan) return;
+        const states = Object.entries(plan.thresholds).map(([symbol, threshold]) => {
+            const quote = purchaseMarketPrices[symbol];
+            const valid = quote && Date.now() - quote.updatedAt < 60000;
+            const priceEl = document.getElementById(`purchase-price-${name}-${symbol}`);
+            const statusEl = document.getElementById(`purchase-status-${name}-${symbol}`);
+            const reached = valid ? quote.price < threshold : null;
+            if (priceEl) priceEl.textContent = valid ? formatUSD(quote.price) : 'Cours indisponible / expiré';
+            if (statusEl) {
+                statusEl.textContent = reached === null ? 'Indisponible' : reached ? 'Seuil atteint' : 'Non atteint';
+                statusEl.className = 'text-[10px] mono ' + (reached === null ? 'text-slate-400' : reached ? 'text-emerald-400' : 'text-amber-400');
+            }
+            return reached;
+        });
+        const overall = document.getElementById(`purchase-overall-${name}`);
+        if (!overall) return;
+        const now = new Date();
+        const today = new Intl.DateTimeFormat('fr-CA', {timeZone:'Europe/Paris', year:'numeric', month:'2-digit', day:'2-digit'}).format(now);
+        const allReached = states.every(s => s === true);
+        const unknown = states.some(s => s === null);
+        overall.textContent = unknown ? 'Conditions non vérifiables' : allReached ? (today === plan.date ? 'Seuils atteints • achat manuel prévu aujourd’hui' : today < plan.date ? 'Seuils atteints • date prévue à venir' : 'Seuils atteints • date prévue passée, plan à revoir') : 'Conditions de prix non réunies';
+        overall.className = 'border-t border-border pt-3 text-xs ' + (allReached && today === plan.date ? 'text-emerald-400' : 'text-slate-400');
+    });
+}
+
 function renderAll() {
     const periodLabels = {
         daily: 'Bénéfice du jour',
@@ -783,9 +859,11 @@ function renderAll() {
     renderGlobalIndividualWallets();
     renderTradingWallets(periodLabels, recapTitles);
     renderDCAWallets(periodLabels, recapTitles);
+    renderDCAPurchasePlans();
 }
 
 renderAll();
 fetchCryptoPrices();
 fetchFearAndGreed();
 setInterval(fetchCryptoPrices, 10000);
+setInterval(updateDCAPurchaseStatuses, 1000);
