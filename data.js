@@ -132,7 +132,6 @@ const WALLETS_CONFIG = {
             { date: '2026-11-18', amount: 575.00 }
         ],
         withdrawals: [
-            { date: '2026-11-20', amount: 27.00 }
         ],
         dailyPnL: [
             { date: '2026-11-13', pnl: 17.32 },
