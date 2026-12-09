@@ -1,17 +1,25 @@
+
 <!DOCTYPE html>
 <html lang="fr" class="dark">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
+
     <title>Crypto Wallets — Lucas, Raphael & Matteo</title>
+
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -19,169 +27,374 @@
                 extend: {
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
+                        mono: ['JetBrains Mono', 'monospace']
                     },
                     colors: {
                         bg: '#090b0f',
                         surface: '#11151c',
                         surfaceHover: '#171c26',
-                        border: '#1f2633',
+                        border: '#1f2633'
                     }
                 }
             }
-        }
+        };
     </script>
+
     <style>
         body {
             background-color: #090b0f;
             color: #e2e8f0;
             font-family: 'Inter', sans-serif;
         }
+
         .mono {
             font-family: 'JetBrains Mono', monospace;
             font-variant-numeric: tabular-nums;
         }
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #090b0f; }
-        ::-webkit-scrollbar-thumb { background: #1f2633; border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: #2d3748; }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #090b0f;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #1f2633;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2d3748;
+        }
     </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-blue-500/30 selection:text-blue-200">
 
-    <!-- Top Navigation Bar -->
+<body class="min-h-screen flex flex-col antialiased">
+
+    <!-- HEADER -->
+
     <header class="border-b border-border bg-surface/90 backdrop-blur-md sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
+
             <div class="flex items-center gap-3">
+
                 <div class="w-8 h-8 rounded bg-bg border border-border flex items-center justify-center text-blue-400">
+
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+
+                        <path stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="2"
+                              d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6">
+                        </path>
+
                     </svg>
                 </div>
+
                 <div>
+
                     <div class="flex items-center gap-2">
-                        <span class="font-bold tracking-tight text-white text-base">CRYPTO WALLETS</span>
-                        <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
+
+                        <span class="font-bold tracking-tight text-white">
+                            CRYPTO WALLETS
+                        </span>
+
+                        <span class="text-[10px] mono uppercase px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
+
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+
                             LIVE
                         </span>
+
                     </div>
-                    <p class="text-xs text-slate-400 hidden sm:block">Lucas, Raphael & Matteo</p>
+
+                    <p class="text-xs text-slate-400">
+                        Lucas, Raphael & Matteo
+                    </p>
+
                 </div>
+
             </div>
 
-            <div class="flex items-center gap-3">
-                <div id="header-team-total" class="hidden md:flex items-center gap-2 bg-bg border border-border rounded-lg px-3 py-1.5 text-xs mono">
-                    <span class="text-slate-400">Cumul Équipe :</span>
-                    <strong class="text-white">0,00 €</strong>
+            <div class="flex flex-wrap items-center gap-3">
+
+                <div id="header-team-total"
+                     class="hidden md:flex items-center gap-2 bg-bg border border-border rounded-lg px-3 py-1.5 text-xs mono">
+
+                    <span class="text-slate-400">
+                        Cumul Équipe :
+                    </span>
+
+                    <strong class="text-white">
+                        0,00 €
+                    </strong>
+
                 </div>
 
                 <div class="flex items-center gap-1 bg-bg p-1 rounded-lg border border-border text-xs">
-                    <button onclick="setTimeframe('daily')" id="tf-daily" class="tf-btn px-3 py-1.5 rounded-md bg-blue-600 text-white font-medium transition">Daily</button>
-                    <button onclick="setTimeframe('weekly')" id="tf-weekly" class="tf-btn px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition">Weekly</button>
-                    <button onclick="setTimeframe('monthly')" id="tf-monthly" class="tf-btn px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition">Monthly</button>
+
+                    <button onclick="setTimeframe('daily')"
+                            id="tf-daily"
+                            class="tf-btn px-3 py-1.5 rounded-md bg-blue-600 text-white">
+                        Daily
+                    </button>
+
+                    <button onclick="setTimeframe('weekly')"
+                            id="tf-weekly"
+                            class="tf-btn px-3 py-1.5 rounded-md text-slate-400">
+                        Weekly
+                    </button>
+
+                    <button onclick="setTimeframe('monthly')"
+                            id="tf-monthly"
+                            class="tf-btn px-3 py-1.5 rounded-md text-slate-400">
+                        Monthly
+                    </button>
+
                 </div>
+
             </div>
+
         </div>
 
-        <!-- Live Market Ticker Bar (BTC, ETH, SOL in USD + Fear & Greed) -->
+        <!-- COURS DES CRYPTOMONNAIES -->
+
         <div class="border-t border-border bg-bg/95">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-y-2.5 gap-x-4 text-xs mono">
-                <div class="flex flex-wrap items-center gap-y-2 gap-x-4 sm:gap-x-6">
-                    <!-- BTC -->
-                    <div class="flex items-center gap-2 border-l border-border pl-3 sm:pl-4">
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-4 text-xs mono">
+
+                <div class="flex flex-wrap items-center gap-5">
+
+                    <div class="flex items-center gap-2">
+
                         <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                        <span class="font-semibold text-slate-300">BTC</span>
-                        <span id="price-BTC" class="text-white font-bold">Chargement...</span>
-                        <span id="change-BTC" class="text-[11px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400">--%</span>
+                        <span>BTC</span>
+
+                        <strong id="price-BTC">
+                            Chargement...
+                        </strong>
+
+                        <span id="change-BTC">
+                            --%
+                        </span>
+
                     </div>
 
-                    <!-- ETH -->
-                    <div class="flex items-center gap-2 border-l border-border pl-3 sm:pl-4">
+                    <div class="flex items-center gap-2">
+
                         <span class="w-2 h-2 rounded-full bg-blue-400"></span>
-                        <span class="font-semibold text-slate-300">ETH</span>
-                        <span id="price-ETH" class="text-white font-bold">Chargement...</span>
-                        <span id="change-ETH" class="text-[11px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400">--%</span>
+                        <span>ETH</span>
+
+                        <strong id="price-ETH">
+                            Chargement...
+                        </strong>
+
+                        <span id="change-ETH">
+                            --%
+                        </span>
+
                     </div>
 
-                    <!-- SOL -->
-                    <div class="flex items-center gap-2 border-l border-border pl-3 sm:pl-4">
+                    <div class="flex items-center gap-2">
+
                         <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                        <span class="font-semibold text-slate-300">SOL</span>
-                        <span id="price-SOL" class="text-white font-bold">Chargement...</span>
-                        <span id="change-SOL" class="text-[11px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400">--%</span>
+                        <span>SOL</span>
+
+                        <strong id="price-SOL">
+                            Chargement...
+                        </strong>
+
+                        <span id="change-SOL">
+                            --%
+                        </span>
+
                     </div>
+
+                    <div class="flex items-center gap-2">
+
+                        <span class="w-2 h-2 rounded-full bg-teal-400"></span>
+                        <span>HYPE</span>
+
+                        <strong id="price-HYPE">
+                            Chargement...
+                        </strong>
+
+                        <span id="change-HYPE">
+                            --%
+                        </span>
+
+                    </div>
+
                 </div>
 
-                <!-- Sentiment Marché (Fear & Greed) + Status -->
-                <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end pt-2 sm:pt-0 border-t sm:border-t-0 border-border/60">
-                    <div id="fng-badge" class="flex items-center gap-1.5 text-[11px] px-2 py-0.5 rounded bg-surface border border-border text-slate-400">
-                        <span>Sentiment :</span>
-                        <strong id="fng-value" class="text-slate-200">--</strong>
+                <div class="flex items-center gap-3">
+
+                    <div class="bg-surface border border-border rounded px-2 py-1">
+
+                        <span class="text-slate-400">
+                            Sentiment :
+                        </span>
+
+                        <strong id="fng-value">
+                            --
+                        </strong>
+
                     </div>
-                    <span id="ticker-updated" class="text-[10px] text-slate-500">USD Live</span>
+
+                    <span id="ticker-updated"
+                          class="text-[10px] text-slate-500">
+                        USD Live
+                    </span>
+
                 </div>
+
             </div>
+
         </div>
+
     </header>
 
+    <!-- CONTENU PRINCIPAL -->
+
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-12">
-        <!-- Section 0 : Portefeuille Total Individuel (Trading + Projet DCA) -->
+
+        <!-- PORTEFEUILLES GLOBAUX -->
+
         <section>
-            <div class="flex items-center justify-between mb-4">
-                <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Portefeuille Total Individuel (Trading + Projet DCA)</h2>
-                <span class="text-xs text-slate-500">Cumul des 2 wallets par personne</span>
+
+            <div class="flex flex-wrap items-center justify-between mb-4 gap-2">
+
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Portefeuille Total Individuel
+                </h2>
+
+                <span class="text-xs text-slate-500">
+                    Trading + DCA
+                </span>
+
             </div>
-            <div id="global-wallets-container" class="grid grid-cols-1 lg:grid-cols-3 gap-6"></div>
+
+            <div id="global-wallets-container"
+                 class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            </div>
+
         </section>
 
-        <!-- Section 1 : Wallets Trading -->
+        <!-- WALLETS TRADING -->
+
         <section class="pt-8 border-t border-border">
+
             <div class="flex items-center justify-between mb-4">
-                <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Wallets Trading</h2>
-                <span class="text-xs text-slate-500">Portefeuille n°1</span>
+
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Wallets Trading
+                </h2>
+
+                <span class="text-xs text-slate-500">
+                    Portefeuille n°1
+                </span>
+
             </div>
-            <div id="wallets-container" class="grid grid-cols-1 lg:grid-cols-3 gap-6"></div>
+
+            <div id="wallets-container"
+                 class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            </div>
+
         </section>
 
-        <!-- Section 2 : Projet DCA -->
+        <!-- PROJET DCA -->
+
         <section class="pt-8 border-t border-border">
+
             <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-2.5">
-                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Projet DCA</h2>
-                    <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-purple-500/15 text-purple-400 border border-purple-500/30">
-                        +60% / MOIS + 1K / 2 SEM.
+
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Projet DCA
+                </h2>
+
+                <span class="text-xs text-slate-500">
+                    Portefeuille n°2
+                </span>
+
+            </div>
+
+            <div id="dca-container"
+                 class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            </div>
+
+        </section>
+
+        <!-- PLAN D'ACHAT DCA -->
+
+        <section class="pt-8 border-t border-border">
+
+            <div class="flex flex-wrap items-center justify-between mb-4 gap-2">
+
+                <div class="flex items-center gap-3">
+
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                        Plan d'achat DCA
+                    </h2>
+
+                    <span class="text-[10px] mono px-2 py-1 rounded bg-purple-500/15 text-purple-400 border border-purple-500/30">
+                        2026 — 2027
                     </span>
+
                 </div>
-                <span class="text-xs text-slate-500">Portefeuille n°2 & prévision composée</span>
+
+                <span class="text-xs text-slate-500">
+                    Calendrier & Future Preview
+                </span>
+
             </div>
-            <div id="dca-container" class="grid grid-cols-1 lg:grid-cols-3 gap-6"></div>
-        </section>
-        <!-- Section 3 : Plan d'achat DCA -->
-        <section class="pt-8 border-t border-border">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Plan d'achat DCA</h2>
-                <span class="text-xs text-slate-500">Achats conditionnels • Planification uniquement</span>
+
+            <div id="dca-purchase-container"
+                 class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             </div>
-            <div id="dca-purchase-container" class="grid grid-cols-1 lg:grid-cols-3 gap-6"></div>
+
         </section>
+
     </main>
 
-    <footer class="border-t border-border py-4 px-4 sm:px-6 text-center text-xs text-slate-500">
-        Lucas, Raphael & Matteo • Prix temps réel USD (Binance / CoinGecko)
+    <!-- FOOTER -->
+
+    <footer class="border-t border-border py-5 px-4 text-center text-xs text-slate-500">
+
+        Crypto Wallets — Lucas, Raphael & Matteo
+
+        <div class="mt-1">
+            Prix en USD • Binance / CoinGecko
+        </div>
+
     </footer>
 
-    <!-- Anti-cache automatique -->
+    <!-- CHARGEMENT DES FICHIERS SANS CACHE -->
+
     <script>
+
         const ts = Date.now();
+
         const s1 = document.createElement('script');
+
         s1.src = 'data.js?v=' + ts;
+
         s1.onload = () => {
+
             const s2 = document.createElement('script');
+
             s2.src = 'app.js?v=' + ts;
+
             document.body.appendChild(s2);
+
         };
+
         document.body.appendChild(s1);
+
     </script>
+
 </body>
 </html>

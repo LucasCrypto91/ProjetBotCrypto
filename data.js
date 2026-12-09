@@ -1,33 +1,36 @@
-// =========================================================================
-// 0. PORTEFEUILLE GLOBAL INDIVIDUEL (TRADING + PROJET DCA)
-// =========================================================================
+
+// ============================================================
+// 1. OBJECTIFS ET COULEURS
+// ============================================================
+
 const GLOBAL_GOALS_CONFIG = {
     Lucas: {
         targetCapital: 100000,
-        targetNote: 'Objectif fin d\'année 2027 (Trading + DCA)',
+        targetNote: "Objectif fin d'année 2027",
         accentHex: '#f59e0b',
         badgeClass: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
         dotClass: 'bg-amber-400'
     },
     Raphael: {
         targetCapital: 100000,
-        targetNote: 'Objectif fin d\'année 2027 (Trading + DCA)',
+        targetNote: "Objectif fin d'année 2027",
         accentHex: '#3b82f6',
         badgeClass: 'bg-blue-500/15 text-blue-400 border-blue-500/30',
         dotClass: 'bg-blue-400'
     },
     Matteo: {
         targetCapital: 100000,
-        targetNote: 'Objectif fin d\'année 2027 (Trading + DCA)',
+        targetNote: "Objectif fin d'année 2027",
         accentHex: '#10b981',
         badgeClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
         dotClass: 'bg-emerald-400'
     }
 };
 
-// =========================================================================
-// 1. WALLETS TRADING PRINCIPAUX
-// =========================================================================
+// ============================================================
+// 2. WALLETS TRADING
+// ============================================================
+
 const WALLETS_CONFIG = {
     Lucas: {
         role: 'TRADER',
@@ -39,13 +42,15 @@ const WALLETS_CONFIG = {
         borderClass: 'border-border',
         badgeClass: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
         dotClass: 'bg-amber-400',
+
         deposits: [
             { date: '2026-11-12', amount: 5000.00 },
             { date: '2026-11-17', amount: 50000.00 },
             { date: '2026-11-18', amount: 10350.00 }
         ],
-        // Exemple pour ajouter un retrait : { date: '2026-11-20', amount: 2000.00 }
+
         withdrawals: [],
+
         dailyPnL: [
             { date: '2026-10-28', pnl: 1310.20 },
             { date: '2026-11-03', pnl: 4220.41 },
@@ -70,12 +75,13 @@ const WALLETS_CONFIG = {
             { date: '2026-12-03', pnl: -830.99 },
             { date: '2026-12-04', pnl: -312.36 },
             { date: '2026-12-05', pnl: 2131.29 },
-            { date: '2026-12-06', pnl: 932.17},
-            { date: '2026-12-07', pnl: 2321.42},
-            { date: '2026-12-08', pnl: 535.45},
-            { date: '2026-12-09', pnl: 1358.92}
+            { date: '2026-12-06', pnl: 932.17 },
+            { date: '2026-12-07', pnl: 2321.42 },
+            { date: '2026-12-08', pnl: 535.45 },
+            { date: '2026-12-09', pnl: 1358.92 }
         ]
     },
+
     Raphael: {
         role: 'TRADER',
         initialCapital: 1100,
@@ -87,11 +93,14 @@ const WALLETS_CONFIG = {
         borderClass: 'border-border',
         badgeClass: 'bg-blue-500/15 text-blue-400 border-blue-500/30',
         dotClass: 'bg-blue-400',
+
         deposits: [
             { date: '2026-11-16', amount: 550.00 },
             { date: '2026-11-17', amount: 575.00 }
         ],
+
         withdrawals: [],
+
         dailyPnL: [
             { date: '2026-11-13', pnl: 17.32 },
             { date: '2026-11-14', pnl: 18.58 },
@@ -116,12 +125,13 @@ const WALLETS_CONFIG = {
             { date: '2026-12-03', pnl: -24.58 },
             { date: '2026-12-04', pnl: -12.41 },
             { date: '2026-12-05', pnl: 117.24 },
-            { date: '2026-12-06', pnl: 36.97},
-            { date: '2026-12-07', pnl: 116.44},
-            { date: '2026-12-08', pnl: 29.65},
-            { date: '2026-12-09', pnl: 86.12}
+            { date: '2026-12-06', pnl: 36.97 },
+            { date: '2026-12-07', pnl: 116.44 },
+            { date: '2026-12-08', pnl: 29.65 },
+            { date: '2026-12-09', pnl: 86.12 }
         ]
     },
+
     Matteo: {
         role: 'TRADER',
         initialCapital: 1100,
@@ -133,12 +143,14 @@ const WALLETS_CONFIG = {
         borderClass: 'border-border',
         badgeClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
         dotClass: 'bg-emerald-400',
+
         deposits: [
             { date: '2026-11-16', amount: 550.00 },
             { date: '2026-11-18', amount: 575.00 }
         ],
-        withdrawals: [
-        ],
+
+        withdrawals: [],
+
         dailyPnL: [
             { date: '2026-11-13', pnl: 17.32 },
             { date: '2026-11-14', pnl: 18.58 },
@@ -163,24 +175,25 @@ const WALLETS_CONFIG = {
             { date: '2026-12-03', pnl: -22.85 },
             { date: '2026-12-04', pnl: -12.05 },
             { date: '2026-12-05', pnl: 113.82 },
-            { date: '2026-12-06', pnl: 35.75},
-            { date: '2026-12-07', pnl: 111.61},
-            { date: '2026-12-08', pnl: 27.32},
-            { date: '2026-12-09', pnl: 81.43}
+            { date: '2026-12-06', pnl: 35.75 },
+            { date: '2026-12-07', pnl: 111.61 },
+            { date: '2026-12-08', pnl: 27.32 },
+            { date: '2026-12-09', pnl: 81.43 }
         ]
     }
 };
 
-// =========================================================================
-// 2. WALLETS PROJET DCA (+60% / MOIS ATTENDU + DÉPÔT 1K / 2 SEMAINES)
-// =========================================================================
+// ============================================================
+// 3. WALLETS DCA REELS
+// ============================================================
+
 const DCA_WALLETS_CONFIG = {
     Lucas: {
         status: 'ACTIF',
         initialCapital: 10000,
         pendingAmount: 0,
         targetCapital: 100000,
-        targetNote: 'Objectif fin d\'année 2027',
+        targetNote: "Objectif fin d'année 2027",
         nextDeposit: 'Dépôt de 1 000 € toutes les 2 semaines',
         biweeklyDeposit: 1000,
         monthlyRate: 0.60,
@@ -194,14 +207,15 @@ const DCA_WALLETS_CONFIG = {
             { date: '2026-11-19', pnl: 0.00 }
         ]
     },
+
     Raphael: {
         status: 'EN ATTENTE',
-        statusText: 'En attente de 1 000 €',
+        statusText: 'En attente de 2 000 €',
         initialCapital: 0,
-        pendingAmount: 1000,
+        pendingAmount: 2000,
         targetCapital: 100000,
-        targetNote: 'Objectif fin d\'année 2027',
-        nextDeposit: 'Dépôt de 1 000 € toutes les 2 semaines',
+        targetNote: "Objectif fin d'année 2027",
+        nextDeposit: '2 000 € le 22/12/2026',
         biweeklyDeposit: 1000,
         monthlyRate: 0.60,
         forecastMonths: 6,
@@ -212,14 +226,15 @@ const DCA_WALLETS_CONFIG = {
         withdrawals: [],
         dailyPnL: []
     },
+
     Matteo: {
         status: 'EN ATTENTE',
-        statusText: 'En attente de 1 000 €',
+        statusText: 'En attente de 2 000 €',
         initialCapital: 0,
-        pendingAmount: 1000,
+        pendingAmount: 2000,
         targetCapital: 100000,
-        targetNote: 'Objectif fin d\'année 2027',
-        nextDeposit: 'Dépôt de 1 000 € toutes les 2 semaines',
+        targetNote: "Objectif fin d'année 2027",
+        nextDeposit: '2 000 € le 22/12/2026',
         biweeklyDeposit: 1000,
         monthlyRate: 0.60,
         forecastMonths: 6,
@@ -232,18 +247,60 @@ const DCA_WALLETS_CONFIG = {
     }
 };
 
+// ============================================================
+// 4. PLANS D'ACHAT DCA
+// ============================================================
 
-// 3. PLANS D'ACHAT DCA (distincts des soldes réels)
 const DCA_PURCHASE_PLANS = {
     Lucas: null,
+
     Raphael: {
-        budget: 8000, firstPurchase: 2000, date: '2026-12-22',
-        thresholds: { ETH: 1700, SOL: 80 },
-        allocation: { ETH: 60, SOL: 30, HYPE: 10 }
+        budget: 5000,
+        firstPurchase: 2000,
+        date: '2026-12-22',
+
+        schedule: [
+            { date: '2026-12-22', amount: 2000 },
+            { date: '2026-12-29', amount: 1000 },
+            { date: '2027-01-05', amount: 1000 },
+            { date: '2027-01-19', amount: 500 },
+            { date: '2027-02-02', amount: 500 }
+        ],
+
+        thresholds: {
+            ETH: 1700,
+            SOL: 80
+        },
+
+        allocation: {
+            ETH: 60,
+            SOL: 30,
+            HYPE: 10
+        }
     },
+
     Matteo: {
-        budget: 8000, firstPurchase: 2000, date: '2026-12-22',
-        thresholds: { ETH: 1700, SOL: 80 },
-        allocation: { ETH: 60, SOL: 30, HYPE: 10 }
+        budget: 5000,
+        firstPurchase: 2000,
+        date: '2026-12-22',
+
+        schedule: [
+            { date: '2026-12-22', amount: 2000 },
+            { date: '2026-12-29', amount: 1000 },
+            { date: '2027-01-05', amount: 1000 },
+            { date: '2027-01-19', amount: 500 },
+            { date: '2027-02-02', amount: 500 }
+        ],
+
+        thresholds: {
+            ETH: 1700,
+            SOL: 80
+        },
+
+        allocation: {
+            ETH: 60,
+            SOL: 30,
+            HYPE: 10
+        }
     }
 };
