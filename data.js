@@ -11,6 +11,7 @@ const GLOBAL_GOALS_CONFIG = {
         badgeClass: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
         dotClass: 'bg-amber-400'
     },
+
     Raphael: {
         targetCapital: 100000,
         targetNote: "Objectif fin d'année 2027",
@@ -18,6 +19,7 @@ const GLOBAL_GOALS_CONFIG = {
         badgeClass: 'bg-blue-500/15 text-blue-400 border-blue-500/30',
         dotClass: 'bg-blue-400'
     },
+
     Matteo: {
         targetCapital: 100000,
         targetNote: "Objectif fin d'année 2027",
@@ -201,8 +203,10 @@ const DCA_WALLETS_CONFIG = {
         accentHex: '#f59e0b',
         accentBg: 'rgba(245, 158, 11, 0.10)',
         dotClass: 'bg-amber-400',
+
         deposits: [],
         withdrawals: [],
+
         dailyPnL: [
             { date: '2026-11-19', pnl: 0.00 }
         ]
@@ -216,12 +220,10 @@ const DCA_WALLETS_CONFIG = {
         targetCapital: 100000,
         targetNote: "Objectif fin d'année 2027",
         nextDeposit: '2 000 € le 22/12/2026',
-        biweeklyDeposit: 1000,
-        monthlyRate: 0.60,
-        forecastMonths: 6,
         accentHex: '#3b82f6',
         accentBg: 'rgba(59, 130, 246, 0.10)',
         dotClass: 'bg-blue-400',
+
         deposits: [],
         withdrawals: [],
         dailyPnL: []
@@ -235,12 +237,10 @@ const DCA_WALLETS_CONFIG = {
         targetCapital: 100000,
         targetNote: "Objectif fin d'année 2027",
         nextDeposit: '2 000 € le 22/12/2026',
-        biweeklyDeposit: 1000,
-        monthlyRate: 0.60,
-        forecastMonths: 6,
         accentHex: '#10b981',
         accentBg: 'rgba(16, 185, 129, 0.10)',
         dotClass: 'bg-emerald-400',
+
         deposits: [],
         withdrawals: [],
         dailyPnL: []
@@ -255,9 +255,14 @@ const DCA_PURCHASE_PLANS = {
     Lucas: null,
 
     Raphael: {
-        budget: 5000,
+        budget: 8000,
+        scheduledBudget: 5000,
+        cashReserve: 3000,
+
         firstPurchase: 2000,
         date: '2026-12-22',
+
+        reserveNote: 'Liquidités réservées aux opportunités de marché.',
 
         schedule: [
             { date: '2026-12-22', amount: 2000 },
@@ -276,13 +281,27 @@ const DCA_PURCHASE_PLANS = {
             ETH: 60,
             SOL: 30,
             HYPE: 10
+        },
+
+        preview: {
+            date: '2027-02-28',
+            ethEntry: 1700,
+            ethGrowth: 30,
+            solGrowth: 30,
+            hypeGrowth: 30,
+            reserveUsed: 0
         }
     },
 
     Matteo: {
-        budget: 5000,
+        budget: 8000,
+        scheduledBudget: 5000,
+        cashReserve: 3000,
+
         firstPurchase: 2000,
         date: '2026-12-22',
+
+        reserveNote: 'Liquidités réservées aux opportunités de marché.',
 
         schedule: [
             { date: '2026-12-22', amount: 2000 },
@@ -301,6 +320,15 @@ const DCA_PURCHASE_PLANS = {
             ETH: 60,
             SOL: 30,
             HYPE: 10
+        },
+
+        preview: {
+            date: '2027-02-28',
+            ethEntry: 1700,
+            ethGrowth: 30,
+            solGrowth: 30,
+            hypeGrowth: 30,
+            reserveUsed: 0
         }
     }
 };
