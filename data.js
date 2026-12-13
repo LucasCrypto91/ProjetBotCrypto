@@ -145,7 +145,7 @@ const WALLETS_CONFIG = {
         initialCapital: 1100,
         targetCapital: 10000,
         targetNote: 'Objectif 100k 2027',
-        nextDeposit: '1000 € le 22/12/2026',
+        nextDeposit: null,
         accentHex: '#10b981',
         accentBg: 'rgba(16, 185, 129, 0.10)',
         borderClass: 'border-border',
