@@ -1,4 +1,3 @@
-
 let currentTimeframe = 'daily';
 let chartInstances = {};
 const purchaseMarketPrices = {};
@@ -98,13 +97,11 @@ async function fetchCryptoPrices() {
         data.forEach(item => {
 
             if (map[item.symbol]) {
-
                 updateTickerUI(
                     map[item.symbol],
                     Number(item.lastPrice),
                     Number(item.priceChangePercent)
                 );
-
             }
 
         });
@@ -134,13 +131,11 @@ async function fetchCryptoPrices() {
             Object.entries(assets).forEach(([id, symbol]) => {
 
                 if (data[id]) {
-
                     updateTickerUI(
                         symbol,
                         Number(data[id].usd),
                         Number(data[id].usd_24h_change)
                     );
-
                 }
 
             });
@@ -199,10 +194,8 @@ function updateTickerTime() {
     const el = document.getElementById('ticker-updated');
 
     if (el) {
-
         el.textContent = 'USD • ' +
             new Date().toLocaleTimeString('fr-FR');
-
     }
 
 }
@@ -218,7 +211,6 @@ async function fetchFearAndGreed() {
         if (!response.ok) return;
 
         const data = await response.json();
-
         const item = data.data?.[0];
 
         if (!item) return;
@@ -294,9 +286,7 @@ function getWalletTotals(wallet) {
             const value = Number(item.pnl);
 
             bestDay = Math.max(bestDay, value);
-
             cumulativePnL += value;
-
             peak = Math.max(peak, cumulativePnL);
 
             maxDrawdown = Math.max(
@@ -519,14 +509,12 @@ function createLineChart(
                 legend: { display: false },
 
                 tooltip: {
-
                     backgroundColor: '#11151c',
 
                     callbacks: {
                         label: context =>
                             formatEUR(context.parsed.y)
                     }
-
                 }
 
             },
@@ -612,7 +600,11 @@ function cardHeader(name, badge, color, extra = '') {
 
             </div>
 
-            <span class="text-[11px] mono text-slate-400">
+            <span class="text-[11px] mono ${
+                extra === 'ACTIF'
+                    ? 'text-emerald-400'
+                    : 'text-slate-400'
+            }">
                 ${extra}
             </span>
 
@@ -765,9 +757,7 @@ function renderGlobalIndividualWallets() {
             );
 
             const total = trading.current + dca.current;
-
             const invested = trading.invested + dca.invested;
-
             const pnl = trading.pnl + dca.pnl;
 
             const withdrawals =
@@ -1002,6 +992,246 @@ function renderTradingWallets() {
 }
 
 // ============================================================
+// CONFIGURATION DES CRYPTOMONNAIES
+// ============================================================
+
+const DCA_ASSETS = {
+    ETH: {
+        name: 'Ethereum',
+        color: '#627eea',
+        textColor: 'text-blue-300'
+    },
+    SOL: {
+        name: 'Solana',
+        color: '#14b8a6',
+        textColor: 'text-teal-300'
+    },
+    HYPE: {
+        name: 'Hyperliquid',
+        color: '#34d399',
+        textColor: 'text-emerald-300'
+    }
+};
+
+// ============================================================
+// CALCUL DES ACHATS REELS ET PROGRAMMES
+// ============================================================
+
+function getPurchaseAmount(plan, step, symbol) {
+
+    if (step.amounts?.[symbol] !== undefined) {
+        return Number(step.amounts[symbol]);
+    }
+
+    return step.amount
+        * (plan.allocation[symbol] || 0) / 100;
+
+}
+
+function getExecutedAmount(plan) {
+
+    return plan.schedule
+        .filter(step => step.executed)
+        .reduce((sum, step) => sum + step.amount, 0);
+
+}
+
+function getRemainingScheduledAmount(plan) {
+
+    return Math.max(
+        0,
+        plan.scheduledBudget - getExecutedAmount(plan)
+    );
+
+}
+
+// ============================================================
+// AFFICHAGE DES ACHATS EFFECTUES
+// ============================================================
+
+function renderExecutedPurchases(plan) {
+
+    if (!plan) return '';
+
+    const purchases = plan.schedule.filter(step => step.executed);
+
+    if (!purchases.length) return '';
+
+    return purchases.map(step => {
+
+        const assets = Object.keys(plan.allocation)
+            .map(symbol => ({
+                symbol,
+                amount: getPurchaseAmount(plan, step, symbol)
+            }));
+
+        return `
+            <div class="bg-emerald-500/5 border border-emerald-500/20 rounded-lg p-4 space-y-3">
+
+                <div class="flex justify-between items-center gap-2">
+
+                    <span class="text-xs font-bold text-emerald-400">
+                        ✓ ACHAT EFFECTUÉ
+                    </span>
+
+                    <span class="text-[10px] mono text-emerald-400">
+                        ${formatDate(step.date)}
+                        ${step.time ? ' — ' + step.time : ''}
+                    </span>
+
+                </div>
+
+                <div class="text-2xl font-bold mono text-white">
+                    ${formatEUR(step.amount)}
+                </div>
+
+                <div class="flex h-3 rounded-full overflow-hidden">
+
+                    ${assets.map(asset => `
+
+                        <div style="
+                            width:${step.amount > 0
+                                ? asset.amount / step.amount * 100
+                                : 0}%;
+                            background:${DCA_ASSETS[asset.symbol].color}
+                        "></div>
+
+                    `).join('')}
+
+                </div>
+
+                ${assets.map(asset => `
+
+                    <div class="flex justify-between items-center text-xs">
+
+                        <div class="flex items-center gap-2">
+
+                            <span class="w-2 h-2 rounded-full"
+                                  style="background:${DCA_ASSETS[asset.symbol].color}">
+                            </span>
+
+                            <span class="${DCA_ASSETS[asset.symbol].textColor}">
+                                ${DCA_ASSETS[asset.symbol].name}
+                                (${asset.symbol})
+                            </span>
+
+                        </div>
+
+                        <div class="text-right">
+
+                            <div class="text-white font-bold mono">
+                                ${formatEUR(asset.amount)}
+                            </div>
+
+                            <div class="text-[10px] text-slate-400">
+                                ${step.amount > 0
+                                    ? (asset.amount / step.amount * 100).toFixed(0)
+                                    : 0}%
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                `).join('')}
+
+            </div>
+        `;
+
+    }).join('');
+
+}
+
+// ============================================================
+// PROGRESSION DU PROJET DCA
+// ============================================================
+
+function renderDCABudgetProgress(plan) {
+
+    const executed = getExecutedAmount(plan);
+    const remaining = getRemainingScheduledAmount(plan);
+
+    const executedPercent = executed / plan.budget * 100;
+    const remainingPercent = remaining / plan.budget * 100;
+    const reservePercent = plan.cashReserve / plan.budget * 100;
+
+    return `
+        <div class="bg-bg border border-border rounded-lg p-4 space-y-3">
+
+            <div class="text-xs text-slate-400">
+                Budget total prévu
+            </div>
+
+            <div class="text-3xl font-bold mono text-white">
+                ${formatEUR(plan.budget)}
+            </div>
+
+            <div class="flex h-3 rounded-full overflow-hidden">
+
+                <div class="bg-emerald-500"
+                     style="width:${executedPercent}%">
+                </div>
+
+                <div class="bg-blue-500"
+                     style="width:${remainingPercent}%">
+                </div>
+
+                <div class="bg-amber-500"
+                     style="width:${reservePercent}%">
+                </div>
+
+            </div>
+
+            <div class="space-y-2 text-xs">
+
+                <div class="flex justify-between">
+
+                    <span class="text-emerald-400">
+                        Déjà investi (${executedPercent.toFixed(1)}%)
+                    </span>
+
+                    <strong class="text-white mono">
+                        ${formatEUR(executed)}
+                    </strong>
+
+                </div>
+
+                <div class="flex justify-between">
+
+                    <span class="text-blue-400">
+                        Achats restants (${remainingPercent.toFixed(1)}%)
+                    </span>
+
+                    <strong class="text-white mono">
+                        ${formatEUR(remaining)}
+                    </strong>
+
+                </div>
+
+                <div class="flex justify-between">
+
+                    <span class="text-amber-400">
+                        Liquidités (${reservePercent.toFixed(1)}%)
+                    </span>
+
+                    <strong class="text-white mono">
+                        ${formatEUR(plan.cashReserve)}
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="text-[11px] text-slate-500">
+                Décembre 2026 — Février 2027
+            </div>
+
+        </div>
+    `;
+
+}
+
+// ============================================================
 // PORTEFEUILLES DCA REELS
 // ============================================================
 
@@ -1018,6 +1248,7 @@ function renderDCAWallets() {
             const periods = aggregateWalletPeriods(wallet);
             const latest = periods[periods.length - 1];
             const pending = wallet.status === 'EN ATTENTE';
+            const plan = DCA_PURCHASE_PLANS[name];
 
             return `
                 <section class="bg-surface border border-border rounded-xl p-5 space-y-4">
@@ -1049,7 +1280,7 @@ function renderDCAWallets() {
                     <div class="grid grid-cols-2 gap-3">
 
                         ${metric(
-                            'Capital DCA réel',
+                            'Capital DCA enregistré',
                             formatEUR(stats.current),
                             'Déposé : ' + formatEUR(stats.invested)
                         )}
@@ -1062,6 +1293,17 @@ function renderDCAWallets() {
                         )}
 
                     </div>
+
+                    ${plan ? renderExecutedPurchases(plan) : ''}
+
+                    ${plan && !wallet.dailyPnL.length ? `
+
+                        <div class="text-[10px] text-slate-500">
+                            Capital enregistré au prix d'achat.
+                            Performance réelle non encore renseignée.
+                        </div>
+
+                    ` : ''}
 
                     ${metric(
                         'Dernière période',
@@ -1109,39 +1351,16 @@ function renderDCAWallets() {
 
                         </div>
 
-                    ` : `
+                    ` : plan ? `
 
-                        <div class="bg-bg border border-purple-500/20 rounded-lg p-3 space-y-2">
+                        ${renderDCABudgetProgress(plan)}
 
-                            <div class="text-xs text-purple-300 font-semibold">
-                                Budget DCA prévisionnel
-                            </div>
-
-                            <div class="text-xl font-bold text-white mono">
-                                ${formatEUR(DCA_PURCHASE_PLANS[name].budget)}
-                            </div>
-
-                            <div class="flex justify-between text-[11px]">
-                                <span class="text-blue-400">DCA programmé</span>
-                                <span class="text-white mono">
-                                    ${formatEUR(DCA_PURCHASE_PLANS[name].scheduledBudget)}
-                                </span>
-                            </div>
-
-                            <div class="flex justify-between text-[11px]">
-                                <span class="text-amber-400">Réserve disponible prévue</span>
-                                <span class="text-white mono">
-                                    ${formatEUR(DCA_PURCHASE_PLANS[name].cashReserve)}
-                                </span>
-                            </div>
-
-                            <div class="text-[10px] text-slate-500">
-                                Montants prévus, non comptabilisés dans le capital réel.
-                            </div>
-
+                        <div class="text-[10px] text-slate-500">
+                            Seuls les achats effectués sont comptabilisés
+                            dans le capital réel.
                         </div>
 
-                    `}
+                    ` : ''}
 
                 </section>
             `;
@@ -1200,28 +1419,6 @@ function renderDCAWallets() {
 }
 
 // ============================================================
-// CONFIGURATION DES CRYPTOMONNAIES
-// ============================================================
-
-const DCA_ASSETS = {
-    ETH: {
-        name: 'Ethereum',
-        color: '#627eea',
-        textColor: 'text-blue-300'
-    },
-    SOL: {
-        name: 'Solana',
-        color: '#14b8a6',
-        textColor: 'text-teal-300'
-    },
-    HYPE: {
-        name: 'Hyperliquid',
-        color: '#34d399',
-        textColor: 'text-emerald-300'
-    }
-};
-
-// ============================================================
 // PLANS D'ACHAT DCA
 // ============================================================
 
@@ -1241,7 +1438,10 @@ function renderDCAPurchasePlans() {
             const header = cardHeader(
                 name,
                 'PLAN DCA',
-                theme.accentHex
+                theme.accentHex,
+                plan && getExecutedAmount(plan) > 0
+                    ? 'ACTIF'
+                    : ''
             );
 
             if (!plan) {
@@ -1276,11 +1476,18 @@ function renderDCAPurchasePlans() {
 
             previewSettings[name] = settings;
 
-            const scheduledPercent =
-                plan.scheduledBudget / plan.budget * 100;
+            const executed = getExecutedAmount(plan);
 
-            const reservePercent =
-                plan.cashReserve / plan.budget * 100;
+            const remainingScheduled =
+                getRemainingScheduledAmount(plan);
+
+            const remainingSteps = plan.schedule.filter(
+                step => !step.executed
+            );
+
+            const firstExecuted = plan.schedule.find(
+                step => step.executed
+            );
 
             return `
                 <section class="bg-surface border border-border rounded-xl p-5 space-y-4">
@@ -1289,63 +1496,29 @@ function renderDCAPurchasePlans() {
 
                     <!-- BUDGET TOTAL -->
 
-                    <div class="bg-bg border border-border rounded-lg p-4 space-y-3">
-
-                        <div class="text-xs text-slate-400">
-                            Budget total prévu
-                        </div>
-
-                        <div class="text-3xl font-bold mono text-white">
-                            ${formatEUR(plan.budget)}
-                        </div>
-
-                        <div class="flex h-3 rounded-full overflow-hidden">
-
-                            <div class="bg-blue-500"
-                                 style="width:${scheduledPercent}%">
-                            </div>
-
-                            <div class="bg-amber-500"
-                                 style="width:${reservePercent}%">
-                            </div>
-
-                        </div>
-
-                        <div class="flex justify-between text-[10px]">
-
-                            <span class="text-blue-400">
-                                ${scheduledPercent}% programmé
-                            </span>
-
-                            <span class="text-amber-400">
-                                ${reservePercent}% liquidités
-                            </span>
-
-                        </div>
-
-                        <div class="text-[11px] text-slate-500">
-                            Décembre 2026 — Février 2027
-                        </div>
-
-                    </div>
+                    ${renderDCABudgetProgress(plan)}
 
                     <div class="grid grid-cols-2 gap-3">
 
                         ${metric(
-                            'DCA programmé',
-                            formatEUR(plan.scheduledBudget),
-                            '5 versements',
-                            'text-blue-400'
+                            'Déjà investi',
+                            formatEUR(executed),
+                            'Achats effectués',
+                            'text-emerald-400'
                         )}
 
                         ${metric(
-                            'Liquidités prévues',
-                            formatEUR(plan.cashReserve),
-                            'Opportunités',
-                            'text-amber-400'
+                            'DCA restant',
+                            formatEUR(remainingScheduled),
+                            remainingSteps.length + ' achats prévus',
+                            'text-blue-400'
                         )}
 
                     </div>
+
+                    <!-- PREMIER ACHAT EFFECTUE -->
+
+                    ${renderExecutedPurchases(plan)}
 
                     <!-- RESERVE DE LIQUIDITES -->
 
@@ -1377,87 +1550,86 @@ function renderDCAPurchasePlans() {
                         </div>
 
                         <div class="text-[10px] text-slate-500">
-                            Réserve distincte des 5 000 € d'achats programmés.
+                            Réserve distincte des
+                            ${formatEUR(plan.scheduledBudget)}
+                            d'achats DCA.
                         </div>
 
                     </div>
 
-                    <!-- PREMIER ACHAT -->
+                    <!-- STATUT DU PREMIER ACHAT -->
 
-                    <div class="grid grid-cols-2 gap-3">
+                    ${firstExecuted ? `
 
-                        ${metric(
-                            'Premier achat',
-                            formatEUR(plan.firstPurchase),
-                            formatDate(plan.date)
-                        )}
+                        <div id="purchase-overall-${name}"
+                             class="bg-emerald-500/5 border border-emerald-500/20 rounded-lg p-3 text-xs text-emerald-400">
 
-                        ${metric(
-                            'DCA restant prévu',
-                            formatEUR(
-                                plan.scheduledBudget - plan.firstPurchase
-                            )
-                        )}
+                            Premier achat effectué le
+                            ${formatDate(firstExecuted.date)}
+                            à ${firstExecuted.time || '--'}.
 
-                    </div>
-
-                    <!-- CONDITIONS DU PREMIER ACHAT -->
-
-                    <div class="bg-bg border border-border rounded-lg p-3.5 space-y-3">
-
-                        <div class="text-xs font-semibold text-slate-300">
-                            Conditions du premier achat
                         </div>
 
-                        ${Object.entries(plan.thresholds)
-                            .map(([symbol, threshold]) => `
+                    ` : `
 
-                                <div class="flex items-center justify-between gap-2 text-xs">
+                        <div class="bg-bg border border-border rounded-lg p-3.5 space-y-3">
 
-                                    <div>
+                            <div class="text-xs font-semibold text-slate-300">
+                                Conditions du premier achat
+                            </div>
 
-                                        <div class="text-white font-semibold">
-                                            ${symbol} &lt; ${formatUSD(threshold)}
+                            ${Object.entries(plan.thresholds || {})
+                                .map(([symbol, threshold]) => `
+
+                                    <div class="flex items-center justify-between gap-2 text-xs">
+
+                                        <div>
+
+                                            <div class="text-white font-semibold">
+                                                ${symbol} &lt; ${formatUSD(threshold)}
+                                            </div>
+
+                                            <div id="purchase-price-${name}-${symbol}"
+                                                 class="text-slate-400 mono mt-1">
+                                                Chargement...
+                                            </div>
+
                                         </div>
 
-                                        <div id="purchase-price-${name}-${symbol}"
-                                             class="text-slate-400 mono mt-1">
-                                            Chargement...
-                                        </div>
+                                        <span id="purchase-status-${name}-${symbol}"
+                                              class="text-[10px] text-slate-400">
+                                            En attente
+                                        </span>
 
                                     </div>
 
-                                    <span id="purchase-status-${name}-${symbol}"
-                                          class="text-[10px] text-slate-400">
-                                        En attente
-                                    </span>
+                                `).join('')}
 
-                                </div>
+                            <div id="purchase-overall-${name}"
+                                 class="border-t border-border pt-3 text-xs text-slate-400">
+                                Vérification des cours...
+                            </div>
 
-                            `).join('')}
+                            <div class="text-[10px] text-slate-500">
+                                Achat manuel uniquement.
+                            </div>
 
-                        <div id="purchase-overall-${name}"
-                             class="border-t border-border pt-3 text-xs text-slate-400">
-                            Vérification des cours...
                         </div>
 
-                        <div class="text-[10px] text-slate-500">
-                            Les deux seuils doivent être atteints.
-                            Achat manuel uniquement.
-                        </div>
+                    `}
 
-                    </div>
-
-                    <!-- REPARTITION DES 5 000 EUROS -->
+                    <!-- ALLOCATION DES PROCHAINS ACHATS -->
 
                     <div class="bg-bg border border-border rounded-lg p-3.5 space-y-3">
 
                         <div class="text-xs font-semibold text-slate-300">
-                            Allocation du DCA programmé
+                            Allocation des prochains achats
                         </div>
 
                         <div class="text-[10px] text-slate-500">
-                            Répartition des 5 000 €, hors réserve
+                            Répartition des
+                            ${formatEUR(remainingScheduled)}
+                            restants, hors réserve.
                         </div>
 
                         <div class="flex h-2 rounded-full overflow-hidden">
@@ -1488,7 +1660,11 @@ function renderDCAPurchasePlans() {
 
                                     <div class="text-white mono font-bold">
                                         ${formatEUR(
-                                            plan.scheduledBudget * percentage / 100
+                                            remainingSteps.reduce(
+                                                (sum, step) =>
+                                                    sum + getPurchaseAmount(plan, step, symbol),
+                                                0
+                                            )
                                         )}
                                     </div>
 
@@ -1509,7 +1685,7 @@ function renderDCAPurchasePlans() {
                     <div class="bg-bg border border-border rounded-lg p-3.5 space-y-3">
 
                         <div class="text-xs font-semibold text-slate-300">
-                            Calendrier des dépôts
+                            Calendrier des achats DCA
                         </div>
 
                         ${plan.schedule.map((step, index) => {
@@ -1526,45 +1702,81 @@ function renderDCAPurchasePlans() {
 
                             return `
 
-                                <div class="border border-border rounded-lg p-3 space-y-2">
+                                <div class="border ${
+                                    step.executed
+                                        ? 'border-emerald-500/30 bg-emerald-500/5'
+                                        : 'border-border'
+                                } rounded-lg p-3 space-y-2">
 
-                                    <div class="flex justify-between items-center">
+                                    <div class="flex justify-between items-center gap-2">
 
                                         <span class="text-xs text-slate-400 mono">
+
                                             ${formatDate(step.date)}
+
+                                            ${step.time
+                                                ? ' — ' + step.time
+                                                : ''}
+
                                         </span>
 
                                         <strong class="text-sm mono text-white">
-                                            +${formatEUR(step.amount)}
+                                            ${formatEUR(step.amount)}
                                         </strong>
 
                                     </div>
 
-                                    ${index === 0 ? `
-                                        <div class="text-[10px] text-amber-400">
-                                            Premier achat conditionnel
-                                        </div>
-                                    ` : ''}
+                                    <div class="text-[10px] ${
+                                        step.executed
+                                            ? 'text-emerald-400'
+                                            : 'text-blue-400'
+                                    }">
+
+                                        ${step.executed
+                                            ? '✓ ACHAT EFFECTUÉ'
+                                            : 'ACHAT PROGRAMMÉ'}
+
+                                    </div>
 
                                     <div class="grid grid-cols-3 gap-1 text-[10px] mono">
 
                                         <span class="text-blue-300">
-                                            ETH ${formatEUR(step.amount * plan.allocation.ETH / 100)}
+                                            ETH ${formatEUR(
+                                                getPurchaseAmount(
+                                                    plan,
+                                                    step,
+                                                    'ETH'
+                                                )
+                                            )}
                                         </span>
 
                                         <span class="text-teal-300">
-                                            SOL ${formatEUR(step.amount * plan.allocation.SOL / 100)}
+                                            SOL ${formatEUR(
+                                                getPurchaseAmount(
+                                                    plan,
+                                                    step,
+                                                    'SOL'
+                                                )
+                                            )}
                                         </span>
 
                                         <span class="text-emerald-300">
-                                            HYPE ${formatEUR(step.amount * plan.allocation.HYPE / 100)}
+                                            HYPE ${formatEUR(
+                                                getPurchaseAmount(
+                                                    plan,
+                                                    step,
+                                                    'HYPE'
+                                                )
+                                            )}
                                         </span>
 
                                     </div>
 
                                     <div class="flex justify-between text-[10px] text-slate-500">
 
-                                        <span>Cumul DCA prévu</span>
+                                        <span>
+                                            Cumul DCA prévu
+                                        </span>
 
                                         <span class="mono">
                                             ${formatEUR(cumulative)}
@@ -1575,7 +1787,14 @@ function renderDCAPurchasePlans() {
                                     <div class="h-1.5 bg-surface rounded-full overflow-hidden">
 
                                         <div class="h-full rounded-full"
-                                             style="width:${progress}%; background:${theme.accentHex}">
+                                             style="
+                                                width:${progress}%;
+                                                background:${
+                                                    step.executed
+                                                        ? '#10b981'
+                                                        : theme.accentHex
+                                                }
+                                             ">
                                         </div>
 
                                     </div>
@@ -1589,24 +1808,51 @@ function renderDCAPurchasePlans() {
                         <div class="border-t border-border pt-3 space-y-2 text-xs">
 
                             <div class="flex justify-between">
-                                <span class="text-slate-400">Total programmé</span>
+
+                                <span class="text-emerald-400">
+                                    Total déjà investi
+                                </span>
+
                                 <strong class="text-white mono">
-                                    ${formatEUR(plan.scheduledBudget)}
+                                    ${formatEUR(executed)}
                                 </strong>
+
                             </div>
 
                             <div class="flex justify-between">
-                                <span class="text-amber-400">Réserve prévue</span>
+
+                                <span class="text-blue-400">
+                                    Total restant programmé
+                                </span>
+
+                                <strong class="text-white mono">
+                                    ${formatEUR(remainingScheduled)}
+                                </strong>
+
+                            </div>
+
+                            <div class="flex justify-between">
+
+                                <span class="text-amber-400">
+                                    Réserve prévue
+                                </span>
+
                                 <strong class="text-amber-400 mono">
                                     ${formatEUR(plan.cashReserve)}
                                 </strong>
+
                             </div>
 
                             <div class="flex justify-between border-t border-border pt-2">
-                                <span class="text-white font-semibold">Budget global</span>
+
+                                <span class="text-white font-semibold">
+                                    Budget global
+                                </span>
+
                                 <strong class="text-white mono">
                                     ${formatEUR(plan.budget)}
                                 </strong>
+
                             </div>
 
                         </div>
@@ -1671,41 +1917,26 @@ function renderDCAPurchasePlans() {
 
                             <div class="grid grid-cols-3 gap-2">
 
-                                <button
-                                    onclick="applyMarketScenario('${name}', -30)"
-                                    class="bg-red-500/10 border border-red-500/20 rounded-lg px-2 py-2 text-xs mono text-red-400 hover:bg-red-500/20">
-                                    -30%
-                                </button>
+                                ${[-30, 0, 30, 50, 75, 100].map(percentage => `
 
-                                <button
-                                    onclick="applyMarketScenario('${name}', 0)"
-                                    class="bg-surface border border-border rounded-lg px-2 py-2 text-xs mono text-slate-300 hover:bg-surfaceHover">
-                                    0%
-                                </button>
+                                    <button
+                                        onclick="applyMarketScenario('${name}', ${percentage})"
 
-                                <button
-                                    onclick="applyMarketScenario('${name}', 30)"
-                                    class="bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-2 py-2 text-xs mono text-emerald-400 hover:bg-emerald-500/20">
-                                    +30%
-                                </button>
+                                        class="border rounded-lg px-2 py-2 text-xs mono ${
+                                            percentage < 0
+                                                ? 'bg-red-500/10 border-red-500/20 text-red-400 hover:bg-red-500/20'
+                                                : percentage === 0
+                                                    ? 'bg-surface border-border text-slate-300 hover:bg-surfaceHover'
+                                                    : percentage === 100
+                                                        ? 'bg-purple-500/10 border-purple-500/20 text-purple-300 hover:bg-purple-500/20'
+                                                        : 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400 hover:bg-emerald-500/20'
+                                        }">
 
-                                <button
-                                    onclick="applyMarketScenario('${name}', 50)"
-                                    class="bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-2 py-2 text-xs mono text-emerald-400 hover:bg-emerald-500/20">
-                                    +50%
-                                </button>
+                                        ${percentage > 0 ? '+' : ''}${percentage}%
 
-                                <button
-                                    onclick="applyMarketScenario('${name}', 75)"
-                                    class="bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-2 py-2 text-xs mono text-emerald-400 hover:bg-emerald-500/20">
-                                    +75%
-                                </button>
+                                    </button>
 
-                                <button
-                                    onclick="applyMarketScenario('${name}', 100)"
-                                    class="bg-purple-500/10 border border-purple-500/20 rounded-lg px-2 py-2 text-xs mono text-purple-300 hover:bg-purple-500/20">
-                                    +100%
-                                </button>
+                                `).join('')}
 
                             </div>
 
@@ -1765,7 +1996,7 @@ function renderDCAPurchasePlans() {
 
                             <label class="block text-xs text-slate-400">
 
-                                Prix moyen d'achat ETH ($)
+                                Prix moyen d'achat ETH hypothétique ($)
 
                                 <input id="sim-entry-${name}"
                                        type="number"
@@ -1845,20 +2076,31 @@ function renderDCAPurchasePlans() {
                                 <button
                                     onclick="setReserveUsage('${name}', 0)"
                                     class="bg-bg border border-border rounded-lg p-2 text-[11px] text-slate-300 hover:bg-surface">
+
                                     Garder le cash
+
                                 </button>
 
                                 <button
                                     onclick="setReserveUsage('${name}', ${plan.cashReserve})"
                                     class="bg-amber-500/10 border border-amber-500/20 rounded-lg p-2 text-[11px] text-amber-400 hover:bg-amber-500/20">
+
                                     Tout investir
+
                                 </button>
 
                             </div>
 
                             <div class="text-[10px] text-slate-500">
+
                                 Dans cette simulation, les liquidités utilisées
-                                suivent la même allocation 60 / 30 / 10.
+                                suivent l'allocation
+
+                                ${allocation.map(
+                                    ([symbol, percentage]) =>
+                                        percentage + '% ' + symbol
+                                ).join(' / ')}.
+
                             </div>
 
                         </div>
@@ -1885,12 +2127,17 @@ function renderDCAPurchasePlans() {
                             Les dépôts prévus avant l'horizon choisi sont
                             supposés réalisés et investis.
 
-                            La réserve de 3 000 € est supposée disponible.
+                            La réserve de
+                            ${formatEUR(plan.cashReserve)}
+                            est supposée disponible.
+
                             Les liquidités non investies ne produisent
                             aucun rendement.
 
                             Les performances saisies représentent la variation
-                            depuis le prix moyen d'achat de chaque actif.
+                            depuis un prix moyen d'achat hypothétique
+                            de chaque actif.
+
                             Il ne s'agit pas de rendements mensuels garantis.
 
                         </div>
@@ -1926,9 +2173,38 @@ function updateDCAPurchaseStatuses() {
 
             if (!plan) return;
 
+            const overall = document.getElementById(
+                `purchase-overall-${name}`
+            );
+
+            if (!overall) return;
+
+            // Ne plus vérifier les conditions du premier achat
+            // lorsqu'il a déjà été effectué.
+
+            const firstExecuted = plan.schedule.find(
+                step => step.executed
+            );
+
+            if (firstExecuted) {
+
+                overall.textContent =
+                    '✓ Premier achat effectué le ' +
+                    formatDate(firstExecuted.date) +
+                    (firstExecuted.time
+                        ? ' à ' + firstExecuted.time
+                        : '');
+
+                overall.className =
+                    'bg-emerald-500/5 border border-emerald-500/20 rounded-lg p-3 text-xs text-emerald-400';
+
+                return;
+
+            }
+
             const states = [];
 
-            Object.entries(plan.thresholds)
+            Object.entries(plan.thresholds || {})
                 .forEach(([symbol, threshold]) => {
 
                     const quote = purchaseMarketPrices[symbol];
@@ -1981,15 +2257,9 @@ function updateDCAPurchaseStatuses() {
 
                 });
 
-            const overall = document.getElementById(
-                `purchase-overall-${name}`
-            );
-
-            if (!overall) return;
-
-            const allReached = states.every(
-                state => state === true
-            );
+            const allReached =
+                states.length > 0
+                && states.every(state => state === true);
 
             const unknown = states.some(
                 state => state === null
@@ -2132,9 +2402,13 @@ function updatePurchasePreview(name) {
 
     if (!plan || !result) return;
 
-    const date = document.getElementById(
+    const dateInput = document.getElementById(
         `sim-date-${name}`
-    ).value;
+    );
+
+    if (!dateInput) return;
+
+    const date = dateInput.value;
 
     function readNumber(id) {
 
@@ -2206,13 +2480,32 @@ function updatePurchasePreview(name) {
         reserveUsed
     };
 
-    // Dépôts programmés disponibles à l'horizon choisi.
+    // Achats disponibles à l'horizon sélectionné.
 
-    const scheduledInvested = plan.schedule
-        .filter(step => step.date <= date)
-        .reduce((sum, step) => sum + step.amount, 0);
+    const includedPurchases = plan.schedule.filter(
+        step => step.date <= date
+    );
 
-    // Les liquidités utilisées augmentent le capital investi.
+    const scheduledInvested = includedPurchases.reduce(
+        (sum, step) => sum + step.amount,
+        0
+    );
+
+    // Montant des achats réellement effectués.
+
+    const executedInvested = includedPurchases
+        .filter(step => step.executed)
+        .reduce(
+            (sum, step) => sum + step.amount,
+            0
+        );
+
+    // Montant des prochains achats supposés réalisés.
+
+    const simulatedInvested =
+        scheduledInvested - executedInvested;
+
+    // Capital investi avec la réserve utilisée.
 
     const invested = scheduledInvested + reserveUsed;
 
@@ -2220,12 +2513,10 @@ function updatePurchasePreview(name) {
 
     const remainingCash = plan.cashReserve - reserveUsed;
 
-    // Capital prévu mais dont le dépôt n'a pas encore eu lieu.
+    // Capital prévu après l'horizon sélectionné.
 
     const futureDeposits =
         plan.scheduledBudget - scheduledInvested;
-
-    // Capital total disponible à la date choisie.
 
     const availableCapital =
         scheduledInvested + plan.cashReserve;
@@ -2236,12 +2527,30 @@ function updatePurchasePreview(name) {
         HYPE: hypeGrowth
     };
 
-    // Calcul de la valeur de chaque cryptomonnaie.
+    // Calcul des montants par cryptomonnaie.
+    // Les achats effectués utilisent les montants réellement investis.
+    // Les prochains achats utilisent leur allocation programmée.
 
     const assetResults = Object.entries(plan.allocation)
         .map(([symbol, percentage]) => {
 
-            const amount = invested * percentage / 100;
+            const purchaseAmount = includedPurchases.reduce(
+                (sum, step) => {
+
+                    return sum + getPurchaseAmount(
+                        plan,
+                        step,
+                        symbol
+                    );
+
+                },
+                0
+            );
+
+            const reserveAmount =
+                reserveUsed * percentage / 100;
+
+            const amount = purchaseAmount + reserveAmount;
 
             const growth = growthRates[symbol];
 
@@ -2325,8 +2634,17 @@ function updatePurchasePreview(name) {
         <div class="grid grid-cols-2 gap-2">
 
             ${metric(
-                'DCA programmé réalisé (sim.)',
-                formatEUR(scheduledInvested)
+                'Achats déjà réalisés',
+                formatEUR(executedInvested),
+                'Capital réellement investi',
+                'text-emerald-400'
+            )}
+
+            ${metric(
+                'Achats futurs (sim.)',
+                formatEUR(simulatedInvested),
+                'À la date sélectionnée',
+                'text-blue-400'
             )}
 
             ${metric(
@@ -2355,14 +2673,14 @@ function updatePurchasePreview(name) {
                 'text-purple-300'
             )}
 
-            ${metric(
-                'Bénéfice estimé',
-                formatSignedEUR(profit),
-                'ROI crypto : ' + cryptoROI.toFixed(2) + '%',
-                pnlColor(profit)
-            )}
-
         </div>
+
+        ${metric(
+            'Bénéfice estimé',
+            formatSignedEUR(profit),
+            'ROI crypto : ' + cryptoROI.toFixed(2) + '%',
+            pnlColor(profit)
+        )}
 
         ${futureDeposits > 0 ? `
 
@@ -2457,26 +2775,39 @@ function updatePurchasePreview(name) {
         <div class="bg-surface border border-border rounded-lg p-3 space-y-2 text-xs">
 
             <div class="flex justify-between">
+
                 <span class="text-slate-400">
                     Capital disponible avant performance
                 </span>
+
                 <span class="text-white mono">
                     ${formatEUR(availableCapital)}
                 </span>
+
             </div>
 
             <div class="flex justify-between">
-                <span class="text-slate-400">Bénéfice estimé</span>
+
+                <span class="text-slate-400">
+                    Bénéfice estimé
+                </span>
+
                 <span class="${pnlColor(profit)} mono">
                     ${formatSignedEUR(profit)}
                 </span>
+
             </div>
 
             <div class="flex justify-between border-t border-border pt-2">
-                <span class="text-white font-bold">Capital futur</span>
+
+                <span class="text-white font-bold">
+                    Capital futur
+                </span>
+
                 <span class="text-white mono font-bold">
                     ${formatEUR(totalValue)}
                 </span>
+
             </div>
 
         </div>
