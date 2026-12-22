@@ -1,4 +1,3 @@
-
 // ============================================================
 // 1. OBJECTIFS ET COULEURS
 // ============================================================
@@ -85,12 +84,12 @@ const WALLETS_CONFIG = {
             { date: '2026-12-11', pnl: -233.22 },
             { date: '2026-12-12', pnl: 845.52 },
             { date: '2026-12-13', pnl: 1497.58 },
-            { date: '2026-12-14', pnl: -562.51},
-            { date: '2026-12-15', pnl:  -621.85},
-            { date: '2026-12-16', pnl:  525.02},
-            { date: '2026-12-17', pnl:  1571.06},
-            { date: '2026-12-18', pnl:  383.43},
-            { date: '2026-12-19', pnl:  1349.40}
+            { date: '2026-12-14', pnl: -562.51 },
+            { date: '2026-12-15', pnl: -621.85 },
+            { date: '2026-12-16', pnl: 525.02 },
+            { date: '2026-12-17', pnl: 1571.06 },
+            { date: '2026-12-18', pnl: 383.43 },
+            { date: '2026-12-19', pnl: 1349.40 }
         ]
     },
 
@@ -145,12 +144,12 @@ const WALLETS_CONFIG = {
             { date: '2026-12-11', pnl: -11.69 },
             { date: '2026-12-12', pnl: 23.07 },
             { date: '2026-12-13', pnl: 55.37 },
-            { date: '2026-12-14', pnl: -39.11},
-            { date: '2026-12-15', pnl:  -49.98},
-            { date: '2026-12-16', pnl:  40.11},
-            { date: '2026-12-17', pnl:  153.17},
-            { date: '2026-12-18', pnl:  31.62},
-            { date: '2026-12-19', pnl:  119.20}
+            { date: '2026-12-14', pnl: -39.11 },
+            { date: '2026-12-15', pnl: -49.98 },
+            { date: '2026-12-16', pnl: 40.11 },
+            { date: '2026-12-17', pnl: 153.17 },
+            { date: '2026-12-18', pnl: 31.62 },
+            { date: '2026-12-19', pnl: 119.20 }
         ]
     },
 
@@ -205,12 +204,12 @@ const WALLETS_CONFIG = {
             { date: '2026-12-11', pnl: -10.95 },
             { date: '2026-12-12', pnl: 22.44 },
             { date: '2026-12-13', pnl: 54.51 },
-            { date: '2026-12-14', pnl: -37.13},
-            { date: '2026-12-15', pnl:  -47.85},
-            { date: '2026-12-16', pnl:  38.25},
-            { date: '2026-12-17', pnl:  149.74},
-            { date: '2026-12-18', pnl:  30.15},
-            { date: '2026-12-19', pnl:  117.24}
+            { date: '2026-12-14', pnl: -37.13 },
+            { date: '2026-12-15', pnl: -47.85 },
+            { date: '2026-12-16', pnl: 38.25 },
+            { date: '2026-12-17', pnl: 149.74 },
+            { date: '2026-12-18', pnl: 30.15 },
+            { date: '2026-12-19', pnl: 117.24 }
         ]
     }
 };
@@ -243,35 +242,41 @@ const DCA_WALLETS_CONFIG = {
     },
 
     Raphael: {
-        status: 'EN ATTENTE',
-        statusText: 'En attente de 2 000 €',
+        status: 'ACTIF',
+        statusText: 'Premier achat effectué',
         initialCapital: 0,
-        pendingAmount: 2000,
+        pendingAmount: 0,
         targetCapital: 100000,
         targetNote: "Objectif fin d'année 2027",
-        nextDeposit: '2 000 € le 22/12/2026',
+        nextDeposit: 'Prochain achat : 1 000 € le 29/12/2026',
         accentHex: '#3b82f6',
         accentBg: 'rgba(59, 130, 246, 0.10)',
         dotClass: 'bg-blue-400',
 
-        deposits: [],
+        deposits: [
+            { date: '2026-12-22', amount: 3000 }
+        ],
+
         withdrawals: [],
         dailyPnL: []
     },
 
     Matteo: {
-        status: 'EN ATTENTE',
-        statusText: 'En attente de 2 000 €',
+        status: 'ACTIF',
+        statusText: 'Premier achat effectué',
         initialCapital: 0,
-        pendingAmount: 2000,
+        pendingAmount: 0,
         targetCapital: 100000,
         targetNote: "Objectif fin d'année 2027",
-        nextDeposit: '2 000 € le 22/12/2026',
+        nextDeposit: 'Prochain achat : 1 000 € le 29/12/2026',
         accentHex: '#10b981',
         accentBg: 'rgba(16, 185, 129, 0.10)',
         dotClass: 'bg-emerald-400',
 
-        deposits: [],
+        deposits: [
+            { date: '2026-12-22', amount: 3000 }
+        ],
+
         withdrawals: [],
         dailyPnL: []
     }
@@ -286,20 +291,46 @@ const DCA_PURCHASE_PLANS = {
 
     Raphael: {
         budget: 8000,
-        scheduledBudget: 5000,
-        cashReserve: 3000,
+        scheduledBudget: 6000,
+        cashReserve: 2000,
 
-        firstPurchase: 2000,
+        firstPurchase: 3000,
         date: '2026-12-22',
 
         reserveNote: 'Liquidités réservées aux opportunités de marché.',
 
         schedule: [
-            { date: '2026-12-22', amount: 2000 },
-            { date: '2026-12-29', amount: 1000 },
-            { date: '2027-01-05', amount: 1000 },
-            { date: '2027-01-19', amount: 500 },
-            { date: '2027-02-02', amount: 500 }
+            {
+                date: '2026-12-22',
+                time: '04:00',
+                amount: 3000,
+                executed: true,
+                amounts: {
+                    ETH: 1500,
+                    SOL: 750,
+                    HYPE: 750
+                }
+            },
+            {
+                date: '2026-12-29',
+                amount: 1000,
+                executed: false
+            },
+            {
+                date: '2027-01-05',
+                amount: 1000,
+                executed: false
+            },
+            {
+                date: '2027-01-19',
+                amount: 500,
+                executed: false
+            },
+            {
+                date: '2027-02-02',
+                amount: 500,
+                executed: false
+            }
         ],
 
         thresholds: {
@@ -325,20 +356,46 @@ const DCA_PURCHASE_PLANS = {
 
     Matteo: {
         budget: 8000,
-        scheduledBudget: 5000,
-        cashReserve: 3000,
+        scheduledBudget: 6000,
+        cashReserve: 2000,
 
-        firstPurchase: 2000,
+        firstPurchase: 3000,
         date: '2026-12-22',
 
         reserveNote: 'Liquidités réservées aux opportunités de marché.',
 
         schedule: [
-            { date: '2026-12-22', amount: 2000 },
-            { date: '2026-12-29', amount: 1000 },
-            { date: '2027-01-05', amount: 1000 },
-            { date: '2027-01-19', amount: 500 },
-            { date: '2027-02-02', amount: 500 }
+            {
+                date: '2026-12-22',
+                time: '04:00',
+                amount: 3000,
+                executed: true,
+                amounts: {
+                    ETH: 1500,
+                    SOL: 750,
+                    HYPE: 750
+                }
+            },
+            {
+                date: '2026-12-29',
+                amount: 1000,
+                executed: false
+            },
+            {
+                date: '2027-01-05',
+                amount: 1000,
+                executed: false
+            },
+            {
+                date: '2027-01-19',
+                amount: 500,
+                executed: false
+            },
+            {
+                date: '2027-02-02',
+                amount: 500,
+                executed: false
+            }
         ],
 
         thresholds: {
