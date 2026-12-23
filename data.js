@@ -185,7 +185,7 @@ const WALLETS_CONFIG = {
             { date: '2026-11-22', pnl: 34.87 },
             { date: '2026-11-23', pnl: -14.75 },
             { date: '2026-11-24', pnl: -20.93 },
-            { date: '2026-11-25', pnl: 16.99 * -1 },
+            { date: '2026-11-25', pnl: -1.31 },
             { date: '2026-11-26', pnl: 32.21 },
             { date: '2026-11-27', pnl: -17.64 },
             { date: '2026-11-28', pnl: -16.99 },
@@ -247,20 +247,22 @@ const DCA_WALLETS_CONFIG = {
         pendingAmount: 0,
         targetCapital: 100000,
         targetNote: "Objectif fin d'année 2027",
-        nextDeposit: '1 000 € le 29/12/2026',
+        nextDeposit: '500 € le 19/01/2027',
         accentHex: '#3b82f6',
         accentBg: 'rgba(59, 130, 246, 0.10)',
         dotClass: 'bg-blue-400',
 
+        // Quantités estimées au 23/12/2026
         holdings: {
-            ETH: 1.54,
-            SOL: 14.44,
+            ETH: 2.23438658,
+            SOL: 32.73826167,
             HYPE: 13.2
         },
 
         deposits: [
             { date: '2026-12-22', amount: 3000 },
-            { date: '2026-12-23', amount: 500 }
+            { date: '2026-12-23', amount: 500 },
+            { date: '2026-12-23', amount: 2000 }
         ],
 
         withdrawals: [],
@@ -273,20 +275,22 @@ const DCA_WALLETS_CONFIG = {
         pendingAmount: 0,
         targetCapital: 100000,
         targetNote: "Objectif fin d'année 2027",
-        nextDeposit: '1 000 € le 29/12/2026',
+        nextDeposit: '500 € le 19/01/2027',
         accentHex: '#10b981',
         accentBg: 'rgba(16, 185, 129, 0.10)',
         dotClass: 'bg-emerald-400',
 
+        // Quantités estimées au 23/12/2026
         holdings: {
-            ETH: 1.54,
-            SOL: 14.44,
+            ETH: 2.23438658,
+            SOL: 32.73826167,
             HYPE: 13.2
         },
 
         deposits: [
             { date: '2026-12-22', amount: 3000 },
-            { date: '2026-12-23', amount: 500 }
+            { date: '2026-12-23', amount: 500 },
+            { date: '2026-12-23', amount: 2000 }
         ],
 
         withdrawals: [],
@@ -323,6 +327,7 @@ const DCA_PURCHASE_PLANS = {
                     HYPE: 750
                 }
             },
+
             {
                 date: '2026-12-23',
                 amount: 500,
@@ -333,10 +338,27 @@ const DCA_PURCHASE_PLANS = {
                     HYPE: 0
                 }
             },
-            { date: '2026-12-29', amount: 1000 },
-            { date: '2027-01-05', amount: 1000 },
-            { date: '2027-01-19', amount: 500 },
-            { date: '2027-02-02', amount: 500 }
+
+            {
+                date: '2026-12-23',
+                amount: 2000,
+                executed: true,
+                amounts: {
+                    ETH: 1000,
+                    SOL: 1000,
+                    HYPE: 0
+                }
+            },
+
+            {
+                date: '2027-01-19',
+                amount: 500
+            },
+
+            {
+                date: '2027-02-02',
+                amount: 500
+            }
         ],
 
         thresholds: {
@@ -382,6 +404,7 @@ const DCA_PURCHASE_PLANS = {
                     HYPE: 750
                 }
             },
+
             {
                 date: '2026-12-23',
                 amount: 500,
@@ -392,10 +415,27 @@ const DCA_PURCHASE_PLANS = {
                     HYPE: 0
                 }
             },
-            { date: '2026-12-29', amount: 1000 },
-            { date: '2027-01-05', amount: 1000 },
-            { date: '2027-01-19', amount: 500 },
-            { date: '2027-02-02', amount: 500 }
+
+            {
+                date: '2026-12-23',
+                amount: 2000,
+                executed: true,
+                amounts: {
+                    ETH: 1000,
+                    SOL: 1000,
+                    HYPE: 0
+                }
+            },
+
+            {
+                date: '2027-01-19',
+                amount: 500
+            },
+
+            {
+                date: '2027-02-02',
+                amount: 500
+            }
         ],
 
         thresholds: {
