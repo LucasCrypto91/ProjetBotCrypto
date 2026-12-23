@@ -185,12 +185,12 @@ const WALLETS_CONFIG = {
             { date: '2026-11-22', pnl: 34.87 },
             { date: '2026-11-23', pnl: -14.75 },
             { date: '2026-11-24', pnl: -20.93 },
-            { date: '2026-11-25', pnl: -1.31 },
-            { date: '2026-11-26', pnl: -17.64 },
-            { date: '2026-11-27', pnl: -16.99 },
-            { date: '2026-11-28', pnl: -4.33 },
-            { date: '2026-11-29', pnl: 11.44 },
-            { date: '2026-11-30', pnl: 14.12 },
+            { date: '2026-11-25', pnl: 16.99 * -1 },
+            { date: '2026-11-26', pnl: 32.21 },
+            { date: '2026-11-27', pnl: -17.64 },
+            { date: '2026-11-28', pnl: -16.99 },
+            { date: '2026-11-29', pnl: -4.33 },
+            { date: '2026-11-30', pnl: 11.44 },
             { date: '2026-12-01', pnl: 5.11 },
             { date: '2026-12-02', pnl: -33.21 },
             { date: '2026-12-03', pnl: -22.85 },
@@ -215,7 +215,7 @@ const WALLETS_CONFIG = {
 };
 
 // ============================================================
-// 3. WALLETS DCA REELS
+// 3. WALLETS DCA RÉELS
 // ============================================================
 
 const DCA_WALLETS_CONFIG = {
@@ -243,18 +243,24 @@ const DCA_WALLETS_CONFIG = {
 
     Raphael: {
         status: 'ACTIF',
-        statusText: 'Premier achat effectué',
         initialCapital: 0,
         pendingAmount: 0,
         targetCapital: 100000,
         targetNote: "Objectif fin d'année 2027",
-        nextDeposit: 'Prochain achat : 1 000 € le 29/12/2026',
+        nextDeposit: '1 000 € le 29/12/2026',
         accentHex: '#3b82f6',
         accentBg: 'rgba(59, 130, 246, 0.10)',
         dotClass: 'bg-blue-400',
 
+        holdings: {
+            ETH: 1.54,
+            SOL: 14.44,
+            HYPE: 13.2
+        },
+
         deposits: [
-            { date: '2026-12-22', amount: 3000 }
+            { date: '2026-12-22', amount: 3000 },
+            { date: '2026-12-23', amount: 500 }
         ],
 
         withdrawals: [],
@@ -263,18 +269,24 @@ const DCA_WALLETS_CONFIG = {
 
     Matteo: {
         status: 'ACTIF',
-        statusText: 'Premier achat effectué',
         initialCapital: 0,
         pendingAmount: 0,
         targetCapital: 100000,
         targetNote: "Objectif fin d'année 2027",
-        nextDeposit: 'Prochain achat : 1 000 € le 29/12/2026',
+        nextDeposit: '1 000 € le 29/12/2026',
         accentHex: '#10b981',
         accentBg: 'rgba(16, 185, 129, 0.10)',
         dotClass: 'bg-emerald-400',
 
+        holdings: {
+            ETH: 1.54,
+            SOL: 14.44,
+            HYPE: 13.2
+        },
+
         deposits: [
-            { date: '2026-12-22', amount: 3000 }
+            { date: '2026-12-22', amount: 3000 },
+            { date: '2026-12-23', amount: 500 }
         ],
 
         withdrawals: [],
@@ -291,8 +303,8 @@ const DCA_PURCHASE_PLANS = {
 
     Raphael: {
         budget: 8000,
-        scheduledBudget: 6000,
-        cashReserve: 2000,
+        scheduledBudget: 6500,
+        cashReserve: 1500,
 
         firstPurchase: 3000,
         date: '2026-12-22',
@@ -312,25 +324,19 @@ const DCA_PURCHASE_PLANS = {
                 }
             },
             {
-                date: '2026-12-29',
-                amount: 1000,
-                executed: false
-            },
-            {
-                date: '2027-01-05',
-                amount: 1000,
-                executed: false
-            },
-            {
-                date: '2027-01-19',
+                date: '2026-12-23',
                 amount: 500,
-                executed: false
+                executed: true,
+                amounts: {
+                    ETH: 500,
+                    SOL: 0,
+                    HYPE: 0
+                }
             },
-            {
-                date: '2027-02-02',
-                amount: 500,
-                executed: false
-            }
+            { date: '2026-12-29', amount: 1000 },
+            { date: '2027-01-05', amount: 1000 },
+            { date: '2027-01-19', amount: 500 },
+            { date: '2027-02-02', amount: 500 }
         ],
 
         thresholds: {
@@ -356,8 +362,8 @@ const DCA_PURCHASE_PLANS = {
 
     Matteo: {
         budget: 8000,
-        scheduledBudget: 6000,
-        cashReserve: 2000,
+        scheduledBudget: 6500,
+        cashReserve: 1500,
 
         firstPurchase: 3000,
         date: '2026-12-22',
@@ -377,25 +383,19 @@ const DCA_PURCHASE_PLANS = {
                 }
             },
             {
-                date: '2026-12-29',
-                amount: 1000,
-                executed: false
-            },
-            {
-                date: '2027-01-05',
-                amount: 1000,
-                executed: false
-            },
-            {
-                date: '2027-01-19',
+                date: '2026-12-23',
                 amount: 500,
-                executed: false
+                executed: true,
+                amounts: {
+                    ETH: 500,
+                    SOL: 0,
+                    HYPE: 0
+                }
             },
-            {
-                date: '2027-02-02',
-                amount: 500,
-                executed: false
-            }
+            { date: '2026-12-29', amount: 1000 },
+            { date: '2027-01-05', amount: 1000 },
+            { date: '2027-01-19', amount: 500 },
+            { date: '2027-02-02', amount: 500 }
         ],
 
         thresholds: {
