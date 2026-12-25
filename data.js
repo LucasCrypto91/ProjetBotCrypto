@@ -264,7 +264,7 @@ const DCA_WALLETS_CONFIG = {
 
         // Quantités estimées au 24/12/2026
         holdings: {
-            ETH: 3.121,
+            ETH: 2.921,
             SOL: 39.553,
             HYPE: 13.2
         },
@@ -295,7 +295,7 @@ const DCA_WALLETS_CONFIG = {
 
         // Quantités estimées au 24/12/2026
         holdings: {
-            ETH: 3.121,
+            ETH: 2.921,
             SOL: 39.553,
             HYPE: 13.2
         },
