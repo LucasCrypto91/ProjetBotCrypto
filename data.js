@@ -90,7 +90,7 @@ const WALLETS_CONFIG = {
             { date: '2026-12-17', pnl: 1571.06 },
             { date: '2026-12-18', pnl: 383.43 },
             { date: '2026-12-19', pnl: 1349.40 },
-             { date: '2026-12-20', pnl: 429.00 },
+            { date: '2026-12-20', pnl: 429.00 },
             { date: '2026-12-21', pnl: -335.00 },
             { date: '2026-12-22', pnl: -48.22 },
             { date: '2026-12-23', pnl: 571.00 },
@@ -270,12 +270,11 @@ const DCA_WALLETS_CONFIG = {
         accentBg: 'rgba(59, 130, 246, 0.10)',
         dotClass: 'bg-blue-400',
 
-        // Quantités estimées au 24/12/2026
-            holdings: {
-                ETH: 4.01,
-                SOL: 48.553,
-                HYPE: 14.2
-            },
+        holdings: {
+            ETH: 4.01,
+            SOL: 48.553,
+            HYPE: 14.2
+        },
 
         deposits: [
             { date: '2026-12-22', amount: 3000 },
@@ -304,12 +303,11 @@ const DCA_WALLETS_CONFIG = {
         accentBg: 'rgba(16, 185, 129, 0.10)',
         dotClass: 'bg-emerald-400',
 
-        // Quantités estimées au 24/12/2026
-            holdings: {
-                ETH: 4.01,
-                SOL: 48.553,
-                HYPE: 14.2
-            },
+        holdings: {
+            ETH: 4.01,
+            SOL: 48.553,
+            HYPE: 14.2
+        },
 
         deposits: [
             { date: '2026-12-22', amount: 3000 },
@@ -501,3 +499,239 @@ const DCA_PURCHASE_PLANS = {
         }
     }
 };
+
+// ============================================================
+// 5. BÉNÉFICE CUMULÉ DE LA JOURNÉE
+// ============================================================
+
+(function () {
+
+    // Formatage des montants en euros
+
+    function formatDailyAmount(amount) {
+
+        if (!Number.isFinite(amount)) {
+            return '—';
+        }
+
+        return new Intl.NumberFormat('fr-FR', {
+            style: 'currency',
+            currency: 'EUR',
+            signDisplay: 'always'
+        }).format(amount);
+    }
+
+    // Couleur selon le bénéfice ou la perte
+
+    function getDailyColor(amount) {
+
+        if (!Number.isFinite(amount)) {
+            return 'text-slate-400';
+        }
+
+        return amount >= 0
+            ? 'text-emerald-400'
+            : 'text-red-400';
+    }
+
+    // Calcul du bénéfice total de la dernière journée
+
+    function calculateDailyTeamPnL() {
+
+        const wallets = Object.entries(WALLETS_CONFIG)
+            .map(([name, wallet]) => ({
+                name,
+                dotClass: wallet.dotClass,
+                entries: (wallet.dailyPnL || []).filter(
+                    entry =>
+                        typeof entry.date === 'string' &&
+                        Number.isFinite(entry.pnl)
+                )
+            }));
+
+        const latestDate = wallets
+            .flatMap(wallet =>
+                wallet.entries.map(entry => entry.date)
+            )
+            .sort()
+            .pop() || null;
+
+        const traders = wallets.map(wallet => {
+
+            const dailyEntries = wallet.entries.filter(
+                entry => entry.date === latestDate
+            );
+
+            const cents = dailyEntries.reduce(
+                (sum, entry) =>
+                    sum + Math.round(entry.pnl * 100),
+                0
+            );
+
+            return {
+                name: wallet.name,
+                dotClass: wallet.dotClass,
+                pnl: dailyEntries.length > 0
+                    ? cents / 100
+                    : null
+            };
+        });
+
+        const reported = traders.filter(
+            trader => trader.pnl !== null
+        );
+
+        const total = reported.length > 0
+            ? reported.reduce(
+                (sum, trader) =>
+                    sum + Math.round(trader.pnl * 100),
+                0
+            ) / 100
+            : NaN;
+
+        return {
+            date: latestDate,
+            total,
+            traders,
+            reportedCount: reported.length
+        };
+    }
+
+    // Création de la nouvelle case en haut du site
+
+    function displayDailyTeamPnL() {
+
+        const container = document.getElementById(
+            'global-wallets-container'
+        );
+
+        if (!container) return;
+
+        const parentSection = container.closest('section');
+
+        if (!parentSection) return;
+
+        let card = document.getElementById(
+            'daily-cumulative-pnl'
+        );
+
+        if (!card) {
+
+            card = document.createElement('section');
+
+            card.id = 'daily-cumulative-pnl';
+
+            card.className =
+                'bg-surface border border-border rounded-xl p-5 mb-6';
+
+            parentSection.prepend(card);
+        }
+
+        const {
+            date,
+            total,
+            traders,
+            reportedCount
+        } = calculateDailyTeamPnL();
+
+        const displayDate = date
+            ? date.split('-').reverse().join('/')
+            : 'Aucune donnée';
+
+        card.innerHTML = `
+
+            <div class="flex flex-col lg:flex-row
+                        lg:items-center lg:justify-between gap-5">
+
+                <div>
+
+                    <h2 class="text-xs font-semibold uppercase
+                               tracking-wider text-slate-400">
+
+                        BÉNÉFICE CUMULÉ DE LA JOURNÉE
+
+                    </h2>
+
+                    <div class="mono text-3xl font-bold mt-2
+                                ${getDailyColor(total)}">
+
+                        ${formatDailyAmount(total)}
+
+                    </div>
+
+                    <div class="text-xs text-slate-500 mt-1">
+
+                        Dernière journée enregistrée :
+                        ${displayDate}
+
+                    </div>
+
+                    ${
+                        reportedCount > 0 &&
+                        reportedCount < traders.length
+                            ? `
+                                <div class="text-xs text-amber-400 mt-1">
+                                    Total partiel :
+                                    ${reportedCount}/${traders.length}
+                                    résultats renseignés
+                                </div>
+                            `
+                            : ''
+                    }
+
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3
+                            gap-3 lg:min-w-[50%]">
+
+                    ${traders.map(trader => `
+
+                        <div class="bg-bg border border-border
+                                    rounded-lg px-4 py-3">
+
+                            <div class="flex items-center gap-2
+                                        text-xs text-slate-400">
+
+                                <span class="w-2 h-2 rounded-full
+                                             ${trader.dotClass}">
+                                </span>
+
+                                ${trader.name}
+
+                            </div>
+
+                            <div class="mono font-bold mt-1
+                                        ${getDailyColor(trader.pnl)}">
+
+                                ${formatDailyAmount(trader.pnl)}
+
+                            </div>
+
+                        </div>
+
+                    `).join('')}
+
+                </div>
+
+            </div>
+
+        `;
+    }
+
+    // Affichage automatique au chargement de la page
+
+    if (document.readyState === 'loading') {
+
+        document.addEventListener(
+            'DOMContentLoaded',
+            displayDailyTeamPnL,
+            { once: true }
+        );
+
+    } else {
+
+        displayDailyTeamPnL();
+
+    }
+
+})();
