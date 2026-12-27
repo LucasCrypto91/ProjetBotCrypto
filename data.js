@@ -95,7 +95,7 @@ const WALLETS_CONFIG = {
             { date: '2026-12-22', pnl: -48.22 },
             { date: '2026-12-23', pnl: 571.00 },
             { date: '2026-12-24', pnl: 332.00 },
-            { date: '2026-12-25', pnl: 512.34 },
+            { date: '2026-12-25', pnl: 512.34 }
         ]
     },
 
@@ -280,10 +280,12 @@ const DCA_WALLETS_CONFIG = {
         deposits: [
             { date: '2026-12-22', amount: 3000 },
             { date: '2026-12-23', amount: 2000 },
-            { date: '2026-12-24', amount: 500 },
+            { date: '2026-12-24', amount: 300 },
             { date: '2026-12-24', amount: 200 },
             { date: '2026-12-24', amount: 300 },
-            { date: '2026-12-25', amount: 500 }
+            { date: '2026-12-25', amount: 500 },
+            { date: '2026-12-26', amount: 500 },
+            { date: '2026-12-26', amount: 1000 }
         ],
 
         withdrawals: [],
@@ -311,10 +313,12 @@ const DCA_WALLETS_CONFIG = {
         deposits: [
             { date: '2026-12-22', amount: 3000 },
             { date: '2026-12-23', amount: 2000 },
-            { date: '2026-12-24', amount: 500 },
+            { date: '2026-12-24', amount: 300 },
             { date: '2026-12-24', amount: 200 },
             { date: '2026-12-24', amount: 300 },
-            { date: '2026-12-25', amount: 500 }
+            { date: '2026-12-25', amount: 500 },
+            { date: '2026-12-26', amount: 500 },
+            { date: '2026-12-26', amount: 1000 }
         ],
 
         withdrawals: [],
