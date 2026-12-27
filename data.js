@@ -304,11 +304,11 @@ const DCA_WALLETS_CONFIG = {
         dotClass: 'bg-emerald-400',
 
         // Quantités estimées au 24/12/2026
-        holdings: {
-            ETH: 2.921,
-            SOL: 39.553,
-            HYPE: 13.2
-        },
+            holdings: {
+                ETH: 3.521,
+                SOL: 48.553,
+                HYPE: 14.2
+            },
 
         deposits: [
             { date: '2026-12-22', amount: 3000 },
