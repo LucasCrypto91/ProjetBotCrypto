@@ -272,7 +272,7 @@ const DCA_WALLETS_CONFIG = {
 
         // Quantités estimées au 24/12/2026
             holdings: {
-                ETH: 3.521,
+                ETH: 4.01,
                 SOL: 48.553,
                 HYPE: 14.2
             },
@@ -285,7 +285,8 @@ const DCA_WALLETS_CONFIG = {
             { date: '2026-12-24', amount: 300 },
             { date: '2026-12-25', amount: 500 },
             { date: '2026-12-26', amount: 500 },
-            { date: '2026-12-26', amount: 1000 }
+            { date: '2026-12-26', amount: 1000 },
+            { date: '2026-12-26', amount: 600 }
         ],
 
         withdrawals: [],
@@ -305,7 +306,7 @@ const DCA_WALLETS_CONFIG = {
 
         // Quantités estimées au 24/12/2026
             holdings: {
-                ETH: 3.521,
+                ETH: 4.01,
                 SOL: 48.553,
                 HYPE: 14.2
             },
@@ -318,7 +319,8 @@ const DCA_WALLETS_CONFIG = {
             { date: '2026-12-24', amount: 300 },
             { date: '2026-12-25', amount: 500 },
             { date: '2026-12-26', amount: 500 },
-            { date: '2026-12-26', amount: 1000 }
+            { date: '2026-12-26', amount: 1000 },
+            { date: '2026-12-26', amount: 600 }
         ],
 
         withdrawals: [],
