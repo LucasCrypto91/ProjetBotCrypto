@@ -271,7 +271,7 @@ const DCA_WALLETS_CONFIG = {
         dotClass: 'bg-blue-400',
 
         holdings: {
-            ETH: 4.01,
+            ETH: 4.11,
             SOL: 48.553,
             HYPE: 14.2
         },
@@ -304,7 +304,7 @@ const DCA_WALLETS_CONFIG = {
         dotClass: 'bg-emerald-400',
 
         holdings: {
-            ETH: 4.01,
+            ETH: 4.41,
             SOL: 48.553,
             HYPE: 14.2
         },
